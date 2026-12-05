@@ -77,6 +77,7 @@ plugin_manager install_bundle target=<本仓库>/dsh-plugin
 
 | 工具 | 干什么 |
 |---|---|
+| `pptx_build` | 按电影感规则生成可编辑 pptx |
 | `pptx_doctor` | 解释器、依赖与脚本目录自检 |
 | `pptx_qc` | 溢出、遮挡、越界、占位文字 |
 | `pptx_audit` | 图片质量、标题结论性、字体种类、叙事 |

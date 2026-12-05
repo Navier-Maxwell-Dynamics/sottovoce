@@ -12,6 +12,7 @@
 
 | 工具 | 输入 | 输出 | 写文件 |
 |---|---|---|---|
+| `pptx_build` | `spec` 或 `inline`、`out` | 按电影感规则生成新 pptx，并附出厂自检 | 新建 |
 | `pptx_doctor` | — | 解释器路径与版本、脚本完整性 | 否 |
 | `pptx_qc` | `file` | 文字溢出、图片遮挡、越界、占位文字 | 否 |
 | `pptx_audit` | `file`、`verbose` | 图片质量、标题结论性、字体种类、叙事结构 | 否 |
@@ -21,6 +22,28 @@
 | `pptx_contrast` | `file`、`min`、`pngDir` | 每页 WCAG 对比度与不合格页 | 否 |
 | `pptx_retitle` | `file`、`map`、`out` | 改写结果与新文件路径 | 另存 |
 | `pptx_footer` | `file`、`out` | 页脚补齐结果与新文件路径 | 另存 |
+
+## 生成一份新稿
+
+spec 是一段 JSON：`palette` 定色、`pages` 逐页给 `type` 与内容。六种页型：`agenda` / `frame` / `flat` / `stat` / `quiet` / `closing`。
+
+```json
+{
+  "meta": "公司名　2026.11",
+  "pages": [
+    {"type": "agenda", "title": "议程", "items": ["机会", "模式", "数据"]},
+    {"type": "frame", "kicker": "机会", "image": "D:\\pics\\street.jpg",
+     "title": "十万人身边\n最近的一场在七十公里外", "note": "口径说明"},
+    {"type": "stat", "title": "本地线下盘 2,250 万元", "value": "8.8", "unit": "%",
+     "label": "首年目标份额", "ratio": 0.088, "source": "来源：…"},
+    {"type": "closing", "title": "需要什么？", "chip": "场地意向书"}
+  ]
+}
+```
+
+生成器内置的规则：文字块 ≤4、全页 ≤60 字、最大字号 ≥36pt、字号种类 ≤4、文字宽 ≤5.9in、图全出血、无卡片投影、跨页同名对象（`!!title` / `!!photo` / `!!rule` / `!!pageno`）供平滑转场匹配、文档属性清空。
+
+生成后自动跑体检与评分，结论写在同一份返回里。
 
 ## 典型流程
 

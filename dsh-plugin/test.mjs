@@ -61,6 +61,27 @@ try {
   console.log('✓ 缺文件时报错')
 }
 
+
+// 生成器：用仓库自带示例 spec 造一份，再验证落盘、可体检、可评分
+const specPath = 'D:\\sea\\Documents\\deepseek\\_repo\\pptx-lint\\examples\\dsh-build-demo.json'
+const outPath = 'D:\\sea\\Documents\\deepseek\\_tmp\\pptxlint-build-test\\built.pptx'
+try {
+  const fs = await import('node:fs')
+  fs.mkdirSync('D:\\sea\\Documents\\deepseek\\_tmp\\pptxlint-build-test', { recursive: true })
+  if (fs.existsSync(outPath)) fs.rmSync(outPath)
+  const value = await byName.get('pptx_build').execute({ spec: specPath, out: outPath }, { signal: new AbortController().signal })
+  const okFile = fs.existsSync(outPath)
+  const okCheck = /静态体检：通过/.test(value) && /版面评分：\d/.test(value)
+  console.log(`${okFile && okCheck ? '✓' : '✗'} pptx_build  ${okFile ? fs.statSync(outPath).size + ' 字节' : '未落盘'}  ${value.split('\n')[0]}`)
+  if (!(okFile && okCheck)) {
+    failed++
+    console.log(value.split('\n').slice(0, 12).join('\n'))
+  }
+} catch (error) {
+  console.log(`✗ pptx_build 抛错：${error.message}`)
+  failed++
+}
+
 console.log('---')
 console.log(failed === 0 ? '全部通过' : `${failed} 项失败`)
 process.exit(failed === 0 ? 0 : 1)

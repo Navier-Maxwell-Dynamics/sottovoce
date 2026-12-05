@@ -90,7 +90,7 @@ export function createTools(config = {}) {
   tools.push({
     name: 'pptx_doctor',
     description:
-      '诊断 PPT 质检台自己的运行环境：找出带 python-pptx 与 Pillow 的 Python 解释器、确认 8 个检查脚本齐全、报告版本。任何 pptx_* 工具报"找不到 Python"时先跑它。不读也不改任何演示文稿。',
+      '诊断 PPT 质检台自己的运行环境：找出带 python-pptx 与 Pillow 的 Python 解释器、确认 9 个脚本齐全、报告版本。任何 pptx_* 工具报"找不到 Python"时先跑它。不读也不改任何演示文稿。',
     parameters: { type: 'object', properties: {}, additionalProperties: false },
     output: { schema: { type: 'string' }, render: (_args, value) => [{ type: 'text', text: value }] },
     async execute(_args, exec) {
@@ -115,7 +115,7 @@ export function createTools(config = {}) {
       }
 
       const expected = [
-        'ppt_audit.py', 'ppt_contrast.py', 'ppt_qc.py', 'ppt_retitle.py',
+        'ppt_audit.py', 'ppt_build.py', 'ppt_contrast.py', 'ppt_qc.py', 'ppt_retitle.py',
         'ppt_score.py', 'ppt_titles.py', 'ppt_variety.py', 'pptx_footer.py',
       ]
       const missing = toolsDir === null
@@ -125,7 +125,7 @@ export function createTools(config = {}) {
         lines.push('', '**找不到脚本目录**：插件里既没有 vendor/tools，也没找到同仓库的 pptx_lint/tools。修法：在插件 config 里写 `toolsDir` 指向 `pptx_lint/tools`。')
       } else {
         lines.push('', missing.length === 0
-          ? `脚本齐全：8/8（\`${toolsDir}\`）`
+          ? `脚本齐全：9/9（\`${toolsDir}\`）`
           : `**缺脚本 ${missing.length} 个**：${missing.join('、')}`)
       }
       return lines.join('\n')
@@ -271,6 +271,76 @@ export function createTools(config = {}) {
       const r = await callScript('ppt_contrast.py', argv, config, exec.signal)
       if (typeof r === 'string') return r
       return compose({ title: 'PPTX 文字对比度', argv, result: r })
+    },
+  })
+
+  tools.push({
+    name: 'pptx_build',
+    description:
+      '按"电影感版式"规则生成可编辑 PPTX：一页一件事、全页 ≤60 字、最大字号 ≥36pt、图全出血、无卡片无投影、跨页同名对象可配平滑转场。传入 spec 文件路径或直接传 spec JSON；生成后自动跑一遍体检与评分并返回结论。不覆盖已存在的输出文件。',
+    parameters: {
+      type: 'object',
+      properties: {
+        spec: { type: 'string', description: 'spec JSON 文件路径（与 inline 二选一）。' },
+        inline: { type: 'string', description: '直接给 spec 的 JSON 文本（与 spec 二选一）。' },
+        out: { type: 'string', description: '可选：输出路径，默认与 spec 同名的 .pptx。' },
+      },
+      additionalProperties: false,
+    },
+    output: { schema: { type: 'string' }, render: (_a, v) => [{ type: 'text', text: v }] },
+    async execute(args, exec) {
+      const fs = await import('node:fs')
+      let specPath = null
+      let specText = null
+      if (typeof args.spec === 'string' && args.spec.trim()) {
+        specPath = resolve(args.spec)
+        if (!existsSync(specPath)) throw new Error(`spec 不存在：${specPath}`)
+        specText = fs.readFileSync(specPath, 'utf8')
+      } else if (typeof args.inline === 'string' && args.inline.trim()) {
+        specText = args.inline
+      } else {
+        throw new Error('spec 与 inline 必须给一个')
+      }
+      let parsed
+      try {
+        parsed = JSON.parse(specText)
+      } catch (error) {
+        throw new Error(`spec 不是合法 JSON：${error.message}`)
+      }
+      const pages = Array.isArray(parsed.pages) ? parsed.pages.length : 0
+      if (pages === 0) throw new Error('spec.pages 为空')
+
+      let tmpSpec = specPath
+      if (specPath === null) {
+        const dir = (config.workDir && String(config.workDir)) || process.env.TEMP || '.'
+        tmpSpec = join(dir, `pptx-build-${Date.now()}.json`)
+        fs.writeFileSync(tmpSpec, JSON.stringify(parsed, null, 2), 'utf8')
+      }
+      const out = typeof args.out === 'string' && args.out.trim()
+        ? resolve(args.out)
+        : tmpSpec.replace(/\.json$/i, '.pptx')
+      if (existsSync(out)) throw new Error(`输出已存在，换一个 out：${out}`)
+
+      const argv = [tmpSpec, '-o', out]
+      const r = await callScript('ppt_build.py', argv, config, exec.signal)
+      if (typeof r === 'string') return r
+
+      const lines = [`## 已生成 ${out}`, `\`${r.command}\`　退出码 ${r.code}`, '']
+      const body = clampBody(r.stdout || '')
+      if (body) lines.push('```', body, '```', '')
+
+      const qc = await runTool({ script: 'ppt_qc.py', args: [out], config, signal: exec.signal })
+      const score = await runTool({ script: 'ppt_score.py', args: [out], config, signal: exec.signal })
+      const qcOk = qc.ok && /未发现问题/.test(qc.stdout)
+      const scoreValue = score.ok ? (score.stdout.match(/总分\s*([0-9.]+)/) || [])[1] : undefined
+      lines.push('### 出厂自检', '')
+      lines.push(`- 静态体检：${qc.ok ? (qcOk ? '通过' : '有问题，见下') : '未执行'}`)
+      lines.push(`- 版面评分：${scoreValue ? `${scoreValue}/100` : '未执行'}`)
+      if (qc.ok && !qcOk) {
+        const findings = (qc.stdout.match(/^\s*[❌⚠].*$/gm) || []).slice(0, 8)
+        if (findings.length) lines.push('', '```', findings.join('\n'), '```')
+      }
+      return lines.join('\n')
     },
   })
 

@@ -1,0 +1,54 @@
+{
+  "meta": "临港次元港　2026.11",
+  "palette": {
+    "ink": "#12151A",
+    "paper": "#FFFFFF",
+    "accent": "#EFBE1C",
+    "accent2": "#2B6CB0"
+  },
+  "pages": [
+    {
+      "type": "agenda",
+      "title": "议程",
+      "items": [
+        "机会与规模",
+        "产品与定价",
+        "财务与节奏",
+        "风险与许可"
+      ]
+    },
+    {
+      "type": "frame",
+      "kicker": "机会　临港大学城",
+      "image": "D:\\sea\\Documents\\deepseek\\生图研究\\标准出图\\大学城街景_final.png",
+      "title": "十万人身边\n最近的一场在七十公里外",
+      "note": "五校全日制在校生口径　｜　单程约 2 小时"
+    },
+    {
+      "type": "flat",
+      "kicker": "模式　首年",
+      "title": "四场展\n一家店",
+      "note": "展会拉新，门店复购，线上补量"
+    },
+    {
+      "type": "stat",
+      "title": "本地线下盘 2,250 万元",
+      "note": "4.5 万人 × 500 元/年",
+      "value": "8.8",
+      "unit": "%",
+      "ratio": 0.088,
+      "source": "来源：艾瑞咨询，公司测算",
+      "label": "首年目标份额"
+    },
+    {
+      "type": "quiet",
+      "title": "先把第一场办成。"
+    },
+    {
+      "type": "closing",
+      "title": "需要什么？",
+      "chip": "场地意向书",
+      "foot": "临港次元港　｜　创业计划书　2026.11"
+    }
+  ]
+}
