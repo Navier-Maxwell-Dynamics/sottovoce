@@ -7,7 +7,7 @@
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Navier-Maxwell-Dynamics/pptx-lint.git",
+    "url": "git+https://github.com/Navier-Maxwell-Dynamics/sottovoce.git",
     "directory": "dsh-plugin"
   },
   "exports": {
