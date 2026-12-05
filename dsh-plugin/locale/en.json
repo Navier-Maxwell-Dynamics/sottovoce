@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "PPT QC console",
-    "description": "Generate and check in one place: build an editable .pptx in a cinematic layout (one idea per slide, ≤60 characters, full-bleed images, morph-ready shared objects), or measure a finished deck for off-canvas shapes, overflow, occlusion, hollow slides, label titles and weak contrast. Generated and repaired decks are always saved as copies.",
+    "description": "Checking first: measures per-slide off-canvas shapes, text overflow, occluded pictures, hollow slides, label titles and weak contrast, and scores the deck; repair tools always save a copy. Also ships an experimental pptx_build generator (six page types, fixed layout rules) that produces structurally sound decks, but its art direction depends on your own assets and is not yet a reference standard.",
     "detail": "docs/DETAIL.md"
   }
 }

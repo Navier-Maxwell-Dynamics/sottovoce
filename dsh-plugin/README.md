@@ -15,7 +15,7 @@ plugin_manager install_bundle target=<仓库绝对路径>/dsh-plugin
 
 装完调 `pptx_doctor` 确认环境。
 
-## 生成 + 检查
+## 生成（实验性）+ 检查
 
 ```bash
 # 直接生成一份电影感版式的 pptx（spec 见 ../examples/dsh-build-demo.json）
@@ -23,6 +23,8 @@ pptx_build spec=<仓库>/examples/dsh-build-demo.json out=<输出>.pptx
 ```
 
 生成器内置规则：一页一件事、全页 ≤60 字、最大字号 ≥36pt、图全出血、无卡片投影、跨页同名对象可配平滑转场。生成后自动跑体检与评分。
+
+**它是初版：只保证结构合规，不保证好看。** 美术效果取决于你自己提供的图片；在拿到明确标杆前，不要把输出当范本。已知不足见 [docs/DETAIL.md](docs/DETAIL.md)。
 
 ## 十个工具
 
