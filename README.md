@@ -66,6 +66,26 @@ python pptx_lint/tools/test_ppt_tools.py
 
 相关资料见[标题句式](docs/ppt-title-patterns.md)、[五条铁律](docs/PPT五条铁律_最高命令.md)、[视觉手法库](docs/PPT高级感_手法库与关键词.md)、[转场与动画参数](docs/PPT动画转场_实测能力与铁律.md)和[历史制作流程](docs/ppt-generation.md)。
 
+## DSH 插件
+
+`dsh-plugin/` 把检查工具包成 DeepSeek Harness 的九个工具，直接引用本仓库的 `pptx_lint/tools`，不复制脚本。
+
+```bash
+# 在 DSH 里安装本地目录
+plugin_manager install_bundle target=<本仓库>/dsh-plugin
+```
+
+| 工具 | 干什么 |
+|---|---|
+| `pptx_doctor` | 解释器、依赖与脚本目录自检 |
+| `pptx_qc` | 溢出、遮挡、越界、占位文字 |
+| `pptx_audit` | 图片质量、标题结论性、字体种类、叙事 |
+| `pptx_score` | 0–100 分与 8 项实测值 |
+| `pptx_titles` / `pptx_contrast` / `pptx_variety` | 标题、对比度、版面多样性 |
+| `pptx_retitle` / `pptx_footer` | 批量改标题 / 补页脚，另存不覆盖 |
+
+写回类工具永远另存新文件，原稿保持只读。详见 [dsh-plugin/README.md](dsh-plugin/README.md)。
+
 ## 许可证
 
 当前 Sottovoce 软件按 **AGPL-3.0-only** 发布，允许商用和收费托管。若修改软件并让用户通过网络与修改版交互，第 13 条要求在服务中显著提供免费获取该运行版本对应源代码的入口。[许可证全文](LICENSE)

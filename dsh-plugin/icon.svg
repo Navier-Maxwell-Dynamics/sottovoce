@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="PPT 质检台">
+  <rect x="4" y="8" width="56" height="40" rx="5" fill="#1F2933"/>
+  <rect x="10" y="15" width="26" height="3.2" rx="1.6" fill="#F2C11B"/>
+  <rect x="10" y="23" width="44" height="2.4" rx="1.2" fill="#5A6772"/>
+  <rect x="10" y="29" width="44" height="2.4" rx="1.2" fill="#5A6772"/>
+  <rect x="10" y="35" width="30" height="2.4" rx="1.2" fill="#5A6772"/>
+  <circle cx="43" cy="41" r="12.5" fill="#FFFFFF" fill-opacity="0.94" stroke="#F2C11B" stroke-width="3"/>
+  <path d="M37.2 41.4 L41.4 45.6 L49.2 36.6" fill="none" stroke="#1F2933" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="16" y="52" width="32" height="3" rx="1.5" fill="#5A6772"/>
+</svg>

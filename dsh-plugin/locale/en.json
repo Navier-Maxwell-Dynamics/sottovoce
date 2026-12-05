@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "PPT QC console",
+    "description": "Hand it a finished .pptx: it measures per-slide hard defects (off-canvas shapes, text overflow, occluded pictures, hollow slides, titles that are labels, low contrast) and scores the deck. Repair tools always save a copy and never touch the original.",
+    "detail": "docs/DETAIL.md"
+  }
+}

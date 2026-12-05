@@ -1,0 +1,39 @@
+{
+  "name": "dsh-pptx-lint",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "description": "DSH plugin: hand it a finished .pptx and get per-slide measurable defects (off-canvas, overflow, occlusion, hollow slides, label titles, low contrast) plus a score; repair tools always save a copy.",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Navier-Maxwell-Dynamics/pptx-lint.git",
+    "directory": "dsh-plugin"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "cordis.patch.yml",
+    "locale",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.5"
+  },
+  "scripts": {
+    "test": "node test.mjs",
+    "test:write": "node test-write.mjs"
+  }
+}
