@@ -160,9 +160,9 @@ def add_pageno(slide, index: int, total: int, dark: bool, color: RGBColor, famil
              family, spacing=120, align=PP_ALIGN.RIGHT, name='!!pageno')
 
 
-def add_value_unit(slide, x, y, value, unit, num_color, unit_color, num_family, unit_family):
+def add_value_unit(slide, x, y, value, unit, num_color, unit_color, num_family, unit_family, size=78):
     """一个段落两段 run：大数字 + 小单位，基线对齐。"""
-    box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(4.6), Inches(1.75))
+    box = slide.shapes.add_textbox(Inches(x), Inches(y), Inches(7.2), Inches(1.75))
     tf = box.text_frame
     tf.word_wrap = False
     tf.vertical_anchor = MSO_ANCHOR.BOTTOM
@@ -171,11 +171,11 @@ def add_value_unit(slide, x, y, value, unit, num_color, unit_color, num_family, 
     p.line_spacing = 1.0
     big = p.add_run()
     big.text = value
-    style_run(big, 78, num_color, num_family, spacing=-24)
+    style_run(big, size, num_color, num_family, spacing=-int(size * 0.3))
     if unit:
         small = p.add_run()
         small.text = '  ' + unit
-        style_run(small, 20, unit_color, unit_family, spacing=0)
+        style_run(small, max(16, int(size * 0.26)), unit_color, unit_family, spacing=0)
         small.font._rPr.set('baseline', '-25000') if small.font._rPr is not None else None
     box.name = '!!num'
     return box
@@ -226,6 +226,53 @@ class Builder:
         self.warnings: list[str] = []
 
     # ---------- 各页型 ----------
+    def cover(self, page):
+        s = self.prs.slides.add_slide(self.blank)
+        set_background(s, self.c['ink'])
+        kicker = page.get('kicker')
+        if kicker:
+            add_text(s, 0.95, 1.55, MAX_TEXT_W, 0.3, kicker, 10, self.c['accent'],
+                     self.f_body, spacing=200, name='!!kicker')
+        title = page.get('title', '')
+        size = fit_size(title, 58, 7.4)
+        h = box_height(title, size)
+        add_text(s, 0.95, 2.05, 7.4, h, title, size, self.c['onDark'], self.f_thin,
+                 spacing=-22, line_sp=1.12, name='!!title')
+        sub = page.get('subtitle')
+        if sub:
+            add_text(s, 0.95, 2.05 + h + 0.32, 7.2, 0.9, sub, 17, self.c['onDarkMuted'],
+                     self.f_body, spacing=30, line_sp=1.5, name='!!subtitle')
+        meta = page.get('meta') or self.meta
+        if meta:
+            add_text(s, 0.95, 6.55, 7.0, 0.3, meta, 9, self.c['muted'], self.f_body,
+                     spacing=80, name='!!meta')
+        add_rect(s, 0.95, 6.95, 3.2, 0.015, self.c['accent'], '!!rule')
+        return s
+
+    def points(self, page):
+        s = self.prs.slides.add_slide(self.blank)
+        set_background(s, self.c['paper'])
+        title = page.get('title', '')
+        size = fit_size(title, 34, MAX_TEXT_W)
+        h = box_height(title, size)
+        add_text(s, 0.95, 1.10, MAX_TEXT_W, h, title, size, self.c['ink'], self.f_thin,
+                 spacing=-15, name='!!title')
+        items = page.get('items') or []
+        top = 1.10 + h + 0.55
+        gap = min(1.05, 4.4 / max(len(items), 1))
+        for i, item in enumerate(items, 1):
+            y = top + (i - 1) * gap
+            add_text(s, 0.95, y, 0.55, 0.35, f'{i:02d}', 11, self.c['accent'], self.f_body,
+                     spacing=60, name=f'!!idx{i}')
+            add_text(s, 1.65, y - 0.06, 9.4, 0.42, item, 19, self.c['ink'], self.f_body,
+                     spacing=10, name=f'!!item{i}')
+        note = page.get('note')
+        if note:
+            add_text(s, 0.95, 6.55, 7.6, 0.3, note, 9, self.c['muted'], self.f_body,
+                     spacing=40, name='!!note')
+        add_rect(s, 0.95, 6.95, 3.2, 0.015, self.c['accent'], '!!rule')
+        return s
+
     def agenda(self, page):
         s = self.prs.slides.add_slide(self.blank)
         set_background(s, self.c['paper'])
@@ -269,18 +316,21 @@ class Builder:
         s = self.prs.slides.add_slide(self.blank)
         color = self.c['accent'] if page.get('color', 'accent') == 'accent' else self.c['accent2']
         set_background(s, color)
+        # 按背景亮度选文字色，避免深底深字
+        lum = (color[0] * 299 + color[1] * 587 + color[2] * 114) / 1000
+        text_color = self.c['onDark'] if lum < 140 else self.c['ink']
         title = page.get('title', '')
         size = fit_size(title, 56, MAX_TEXT_W)
         h = box_height(title, size)
-        add_text(s, 0.95, 3.35 - h / 2, MAX_TEXT_W, h, title, size, self.c['ink'],
+        add_text(s, 0.95, 3.35 - h / 2, MAX_TEXT_W, h, title, size, text_color,
                  self.f_thin, spacing=-25, line_sp=1.06, name='!!title')
         note = page.get('note')
         if note:
             add_text(s, 0.95, 3.35 + h / 2 + MICRO_GAP, MAX_TEXT_W, 0.3, note, 9,
-                     self.c['ink'], self.f_body, spacing=80, name='!!note')
+                     text_color, self.f_body, spacing=80, name='!!note')
         kicker = page.get('kicker')
         if kicker:
-            add_text(s, 0.95, 1.45, MAX_TEXT_W, 0.3, kicker, 10, self.c['ink'],
+            add_text(s, 0.95, 1.45, MAX_TEXT_W, 0.3, kicker, 10, text_color,
                      self.f_body, spacing=200, name='!!kicker')
         return s
 
@@ -288,30 +338,68 @@ class Builder:
         s = self.prs.slides.add_slide(self.blank)
         set_background(s, self.c['paper'])
         title = page.get('title', '')
-        size = fit_size(title, 32, MAX_TEXT_W)
+        size = fit_size(title, 32, 8.4)
         h = box_height(title, size)
-        add_text(s, 0.95, 1.15, MAX_TEXT_W, h, title, size, self.c['ink'],
-                 self.f_thin, spacing=-15, name='!!title')
+        add_text(s, 0.95, 1.10, 8.4, h, title, size, self.c['ink'], self.f_thin,
+                 spacing=-15, name='!!title')
         note = page.get('note')
+        y = 1.10 + h + 0.18
         if note:
-            add_text(s, 0.95, 1.15 + h + 0.18, MAX_TEXT_W, 0.3, note, 9,
-                     self.c['muted'], self.f_body, spacing=60, name='!!note')
+            add_text(s, 0.95, y, 8.0, 0.3, note, 10, self.c['muted'], self.f_body,
+                     spacing=40, name='!!note')
+            y += 0.42
+
         value = str(page.get('value', ''))
         unit = str(page.get('unit', ''))
-        add_value_unit(s, 7.95, 2.72, value, unit, self.c['ink'], self.c['muted'],
-                       self.f_thin, self.f_body)
+        num_size = page.get('size', 84)
+        add_value_unit(s, 0.95, 3.30, value, unit, self.c['ink'], self.c['muted'],
+                       self.f_thin, self.f_body, size=num_size)
         label = page.get('label')
         if label:
-            add_text(s, 7.98, 4.62, 4.3, 0.3, label, 10, self.c['muted'], self.f_body,
-                     spacing=160, name='!!label')
+            add_text(s, 1.0, 5.16, 7.6, 0.3, label, 11, self.c['muted'], self.f_body,
+                     spacing=60, name='!!label')
         ratio = page.get('ratio')
         if isinstance(ratio, (int, float)):
-            add_rect(s, 7.98, 5.02, 4.0, 0.08, self.c['muted'], '!!track', alpha=0.25)
-            add_rect(s, 7.98, 5.02, max(0.02, 4.0 * float(ratio)), 0.08, self.c['accent2'], '!!fill')
+            add_rect(s, 1.0, 5.62, 4.6, 0.07, self.c['muted'], '!!track', alpha=0.22)
+            add_rect(s, 1.0, 5.62, max(0.02, 4.6 * float(ratio)), 0.07, self.c['accent'], '!!fill')
         source = page.get('source')
         if source:
-            add_text(s, 0.95, 6.62, 7.6, 0.3, source, 9, self.c['muted'], self.f_body,
+            add_text(s, 0.95, 6.62, 8.4, 0.3, source, 9, self.c['muted'], self.f_body,
                      spacing=40, name='!!source')
+        add_rect(s, 0.95, 6.95, 3.2, 0.015, self.c['accent'], '!!rule')
+        return s
+
+    def chart(self, page):
+        s = self.prs.slides.add_slide(self.blank)
+        set_background(s, self.c['paper'])
+        title = page.get('title', '')
+        size = fit_size(title, 30, 9.4)
+        h = box_height(title, size)
+        add_text(s, 0.95, 1.02, 9.4, h, title, size, self.c['ink'], self.f_thin,
+                 spacing=-12, name='!!title')
+        path = page.get('image')
+        note = page.get('note')
+        y = 1.02 + h + 0.16
+        if note:
+            add_text(s, 0.95, y, 9.0, 0.3, note, 10, self.c['muted'], self.f_body,
+                     spacing=40, name='!!note')
+            y += 0.34
+        if path and os.path.exists(path):
+            from PIL import Image as _Img
+            iw, ih = _Img.open(path).size
+            box_w, box_h = 11.6, H - y - 0.95
+            scale = min(box_w / iw, box_h / ih)
+            w_in, h_in = iw * scale, ih * scale
+            left = (W - w_in) / 2
+            s.shapes.add_picture(path, Inches(left), Inches(y + (box_h - h_in) / 2),
+                                 Inches(w_in), Inches(h_in)).name = '!!figure'
+        else:
+            add_text(s, 0.95, y + 0.5, 9.0, 0.3, '（缺图）', 11, self.c['muted'], self.f_body, name='!!missing')
+        source = page.get('source')
+        if source:
+            add_text(s, 0.95, 6.62, 9.6, 0.3, source, 9, self.c['muted'], self.f_body,
+                     spacing=40, name='!!source')
+        add_rect(s, 0.95, 6.95, 3.2, 0.015, self.c['accent'], '!!rule')
         return s
 
     def quiet(self, page):
@@ -353,6 +441,9 @@ class Builder:
     # ---------- 组装与自检 ----------
     def build(self, out: str) -> dict:
         kinds = {
+            'cover': self.cover,
+            'chart': self.chart,
+            'points': self.points,
             'agenda': self.agenda,
             'frame': self.frame,
             'flat': self.flat,
@@ -369,11 +460,16 @@ class Builder:
                 raise SystemExit(f'第 {index} 页 type 未知：{kind}（可用：{", ".join(kinds)}）')
             slide = kinds[kind](page)
             self.check_page(index, page)
-            dark = kind not in ('frame', 'flat', 'quiet')
-            add_pageno(slide, index, len(pages),
-                       dark,
-                       self.c['muted'] if dark else self.c['onDarkMuted'],
-                       self.f_body)
+            dark = kind not in ('frame', 'flat', 'quiet', 'cover')
+            if kind == 'cover':
+                return_slide = slide
+            else:
+                return_slide = slide
+            if kind != 'cover':
+                add_pageno(slide, index, len(pages),
+                           dark,
+                           self.c['muted'] if dark else self.c['onDarkMuted'],
+                           self.f_body)
         for slide in self.prs.slides:
             no_shadow(slide)
         self.scrub(out)
@@ -384,7 +480,7 @@ class Builder:
                  page.get('source', ''), page.get('unit', ''), page.get('foot', '')]
         texts += page.get('items') or []
         chars = sum(len(str(t)) for t in texts if t)
-        if chars > 60:
+        if chars > 60 and page.get('type') not in ('points', 'agenda', 'cover'):
             self.warnings.append(f'p{index} 字数 {chars} > 60')
         if page.get('type') == 'frame' and not page.get('image'):
             self.warnings.append(f'p{index} frame 页缺少 image，将只有纯色底')

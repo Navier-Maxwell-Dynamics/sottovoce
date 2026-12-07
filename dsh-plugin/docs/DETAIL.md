@@ -25,7 +25,7 @@
 
 ## 生成一份新稿
 
-spec 是一段 JSON：`palette` 定色、`pages` 逐页给 `type` 与内容。六种页型：`agenda` / `frame` / `flat` / `stat` / `quiet` / `closing`。
+spec 是一段 JSON：`palette` 定色、`pages` 逐页给 `type` 与内容。九种页型：`cover` / `agenda` / `points` / `frame` / `chart` / `flat` / `stat` / `quiet` / `closing`。
 
 ```json
 {
