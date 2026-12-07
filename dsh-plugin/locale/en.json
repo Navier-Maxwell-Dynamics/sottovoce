@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "PPT QC console",
-    "description": "Checking first: measures per-slide off-canvas shapes, text overflow, occluded pictures, hollow slides, label titles and weak contrast, and scores the deck; repair tools always save a copy. Also ships an experimental pptx_build generator (six page types, fixed layout rules) that produces structurally sound decks, but its art direction depends on your own assets and is not yet a reference standard.",
+    "description": "DSH wrapper for Sottovoce: the checking suite (off-canvas, overflow, occlusion, hollow slides, label titles, contrast, score) plus the JSON generator pptx_build (nine page types). Studio template generation (templates + photos + prompts to editable PPTX) is not wired into this plugin yet; use the studio CLI for that path.",
     "detail": "docs/DETAIL.md"
   }
 }
