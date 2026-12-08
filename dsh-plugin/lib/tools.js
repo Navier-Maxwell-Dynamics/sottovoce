@@ -76,7 +76,6 @@ function compose({ title, argv, result, extra = [] }) {
 const FILE_PARAM = {
   type: 'string',
   description: '要检查的 .pptx 绝对路径。',
-  required: true,
 }
 
 /**
@@ -352,7 +351,7 @@ export function createTools(config = {}) {
       type: 'object',
       properties: {
         file: FILE_PARAM,
-        map: { type: 'string', description: '映射文件路径（JSON 或逐行「旧→新」）。', required: true },
+        map: { type: 'string', description: '映射文件路径（JSON 或逐行「旧→新」）。' },
         out: { type: 'string', description: '可选：输出路径，默认 <原名>.retitled.pptx。' },
       },
       required: ['file', 'map'],
