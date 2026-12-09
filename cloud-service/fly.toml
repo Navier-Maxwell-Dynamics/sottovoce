@@ -1,0 +1,26 @@
+app = "pptx-qa-service"
+primary_region = "sin"
+
+[build]
+  dockerfile = "Dockerfile"
+
+[env]
+  HOST = "0.0.0.0"
+  PORT = "8765"
+  PPTX_ALLOW_LOCAL_PATHS = "0"
+  PPTX_REQUIRE_AUTH = "1"
+  PPTX_RATE_LIMIT_PER_MIN = "30"
+
+[http_service]
+  internal_port = 8765
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[[http_service.checks]]
+  grace_period = "10s"
+  interval = "30s"
+  method = "GET"
+  timeout = "5s"
+  path = "/health"

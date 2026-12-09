@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: pptx-qa-service
+    runtime: docker
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: HOST
+        value: "0.0.0.0"
+      - key: PPTX_ALLOW_LOCAL_PATHS
+        value: "0"
+      - key: PPTX_REQUIRE_AUTH
+        value: "1"
+      - key: PPTX_API_TOKEN
+        generateValue: true
+      - key: PPTX_RATE_LIMIT_PER_MIN
+        value: "30"

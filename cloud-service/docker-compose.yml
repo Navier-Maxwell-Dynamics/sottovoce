@@ -1,0 +1,19 @@
+services:
+  pptx-qa:
+    build: .
+    container_name: pptx-qa-service
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8765"
+      PPTX_ALLOW_LOCAL_PATHS: "0"
+      PPTX_REQUIRE_AUTH: "1"
+      PPTX_API_TOKEN: "${PPTX_API_TOKEN:?请在 .env 中设置 PPTX_API_TOKEN}"
+      PPTX_RATE_LIMIT_PER_MIN: "30"
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true

@@ -1,0 +1,54 @@
+{
+  "meta": "示例项目　2026",
+  "palette": {
+    "ink": "#12151A",
+    "paper": "#FFFFFF",
+    "accent": "#EFBE1C",
+    "accent2": "#2B6CB0"
+  },
+  "pages": [
+    {
+      "type": "agenda",
+      "title": "议程",
+      "items": [
+        "背景与机会",
+        "方案与产品",
+        "节奏与测算",
+        "风险与对策"
+      ]
+    },
+    {
+      "type": "frame",
+      "kicker": "机会　区域场景",
+      "image": "./assets/sample_scene.png",
+      "title": "核心客群集中\n现有供给存在明显空白",
+      "note": "示例口径　｜　请替换为实际图片相对路径"
+    },
+    {
+      "type": "flat",
+      "kicker": "模式　首年",
+      "title": "四场活动\n一家门店",
+      "note": "活动拉新，门店复购，线上补量"
+    },
+    {
+      "type": "stat",
+      "title": "本地线下市场规模示例 2,250 万元",
+      "note": "4.5 万人 × 500 元/年",
+      "value": "8.8",
+      "unit": "%",
+      "ratio": 0.088,
+      "source": "来源：公开研报与测算示例",
+      "label": "首年目标份额"
+    },
+    {
+      "type": "quiet",
+      "title": "先把第一场办成。"
+    },
+    {
+      "type": "closing",
+      "title": "下一步需要什么？",
+      "chip": "场地意向书",
+      "foot": "示例项目　｜　汇报材料"
+    }
+  ]
+}

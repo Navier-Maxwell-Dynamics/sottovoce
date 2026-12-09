@@ -1,0 +1,16 @@
+{
+  "name": "pptx-qa-service",
+  "version": "2.0.0",
+  "type": "module",
+  "private": true,
+  "description": "PPT 质检台：MCP Streamable HTTP / Stdio + REST OpenAPI + 内置网页端",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node mcp-server/server.mjs",
+    "start:http": "node mcp-server/server.mjs --http --port 8765",
+    "smoke": "node mcp-server/smoke.mjs",
+    "test:http": "node mcp-server/test_http.mjs"
+  }
+}
