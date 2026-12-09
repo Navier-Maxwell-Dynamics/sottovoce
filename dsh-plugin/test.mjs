@@ -6,14 +6,26 @@
  */
 import { existsSync } from 'node:fs'
 import { createTools } from './lib/tools.js'
+import { collectAllProblems } from './lib/schema-check.js'
+
+const tools = createTools({ timeoutMs: 180000 })
+let failed = 0
+
+// 先验 schema：参数定义会原样发给上游，非法关键字会让整轮请求被拒。
+const schemaProblems = collectAllProblems(tools)
+if (schemaProblems.length === 0) {
+  console.log(`✓ 工具 schema 合法（${tools.length} 个）`)
+} else {
+  for (const problem of schemaProblems) console.log(`✗ schema ${problem}`)
+  failed += schemaProblems.length
+}
 
 const deck = process.argv[2] || 'D:\\sea\\Documents\\deepseek\\作业\\临港次元港\\临港次元港_创业计划书_v4.pptx'
 if (!existsSync(deck)) {
   console.error('找不到测试用 pptx：', deck)
-  process.exit(2)
+  process.exit(failed > 0 ? 1 : 2)
 }
 
-const tools = createTools({ timeoutMs: 180000 })
 const byName = new Map(tools.map((t) => [t.name, t]))
 
 const cases = [
@@ -26,7 +38,6 @@ const cases = [
   ['pptx_variety', { file: deck }],
 ]
 
-let failed = 0
 for (const [name, args] of cases) {
   const tool = byName.get(name)
   if (!tool) {
